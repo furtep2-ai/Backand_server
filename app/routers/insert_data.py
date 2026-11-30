@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Any
 from sqlalchemy import select
+import datetime
 
 router = APIRouter(prefix="/api", tags=["Photos & Folders"])
 
@@ -21,7 +22,8 @@ async def create_folder(
 ) -> Any:
     new_folder = Folder(
         folder_name=folder_data.name, 
-        folder_user_id=current_user.user_id
+        folder_user_id=current_user.user_id,
+        created_at=datetime.datetime.utcnow()
     )
     db.add(new_folder)
     await commit_or_rollback(db)
@@ -38,13 +40,13 @@ async def create_folder(
 async def add_photo(
     folder_id: int = Form(...),
     file: UploadFile = File(...), 
-    #current_user: User = Depends(get_current_user), 
+    current_user: User = Depends(get_current_user), 
     db: AsyncSession = Depends(get_db)
 ) -> Any:
     result = await db.execute(
         select(Folder).filter(
-            Folder.folder_id == folder_id
-            #Folder.folder_user_id == current_user.user_id
+            Folder.folder_id == folder_id,
+            Folder.folder_user_id == current_user.user_id
         )
     )
     folder = result.scalars().first()

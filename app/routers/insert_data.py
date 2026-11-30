@@ -38,13 +38,13 @@ async def create_folder(
 async def add_photo(
     folder_id: int = Form(...),
     file: UploadFile = File(...), 
-    current_user: User = Depends(get_current_user), 
+    #current_user: User = Depends(get_current_user), 
     db: AsyncSession = Depends(get_db)
 ) -> Any:
     result = await db.execute(
         select(Folder).filter(
-            Folder.folder_id == folder_id, 
-            Folder.folder_user_id == current_user.user_id
+            Folder.folder_id == folder_id
+            #Folder.folder_user_id == current_user.user_id
         )
     )
     folder = result.scalars().first()
@@ -54,22 +54,29 @@ async def add_photo(
     try:
         upload_result = cloudinary.uploader.upload(file.file)
         cloudinary_url = upload_result.get("secure_url") 
+        file_id = upload_result["public_id"]
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Cloudinary жүктеу қатесі: {str(e)}")
 
     new_photo = Photo(
-        file_id=cloudinary_url, 
-        file_path=cloudinary_url, 
+        file_id=file_id, 
+        file_url=cloudinary_url, 
+        original_file_name=file.filename,
+        content_type=file.content_type,
+        file_size=file.size,
         folder_id=folder_id
     )
+
     db.add(new_photo)
     await commit_or_rollback(db)
     await db.refresh(new_photo)
     
     return {
-        "message": "Фото успешно добавлено в Cloudinary!", 
+        "message": "Фото успешно добавлено!",
         "photo_id": new_photo.photo_id,
-        "image_url": cloudinary_url
+        "file_id": new_photo.file_id,
+        "file_url": new_photo.file_url,
+        "original_file_name": new_photo.original_file_name
     }
 
 

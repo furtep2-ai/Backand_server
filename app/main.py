@@ -15,6 +15,7 @@ from app.routers.admin_routers.delete_photo import router as delete_photo_router
 from app.routers.admin_routers.get_photos import router as get_photos_router
 from app.routers.admin_routers.stats import router as stats_router
 from app.routers.admin_routers.delete_user import router as delete_user_router
+from app.routers.download_photo import router as downoload_photo_router
 import cloudinary
 from dotenv import load_dotenv
 import os
@@ -65,3 +66,4 @@ app.include_router(get_user_router)
 app.include_router(get_folders_router)
 app.include_router(stats_router)
 app.include_router(delete_user_router)
+app.include_router(downoload_photo_router)

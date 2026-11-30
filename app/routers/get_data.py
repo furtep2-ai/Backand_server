@@ -48,8 +48,8 @@ async def get_folder_photos(
     return [
         {
             "id": p.photo_id,
-            "name": p.file_path.split("/")[-1] if p.file_path else "unknown", 
-            "url": p.file_path,            
+            "name": p.file_url.split("/")[-1] if p.file_url else "unknown", 
+            "url": p.file_url,            
             "created_at": p.created_at
         } 
         for p in photos

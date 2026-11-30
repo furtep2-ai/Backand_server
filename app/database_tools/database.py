@@ -1,4 +1,4 @@
-from sqlalchemy import BigInteger, String, Boolean, Integer, ForeignKey, Text, DateTime
+from sqlalchemy import BigInteger, String, Boolean, Integer, ForeignKey, Text, DateTime, UniqueConstraint
 from dotenv import load_dotenv
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 import os
@@ -6,6 +6,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column , relationship
 from typing import List
 from fastapi import HTTPException
 import datetime
+from sqlalchemy import func
 load_dotenv()
 
 import ssl
@@ -49,30 +50,62 @@ class Base(DeclarativeBase):
 
 class User(Base):
     __tablename__ = "users"
-    user_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+
+    user_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
+
     user_name: Mapped[str] = mapped_column(String(100), nullable=False)
+
     is_admin: Mapped[bool] = mapped_column(Boolean, default=0)
+
     time_zone: Mapped[str] = mapped_column(String(50), default="Asia/Almaty")
+
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime,server_default=func.now()
+    )
 
     folders: Mapped[list["Folder"]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
 class Folder(Base):
     __tablename__ = "folders"
+
     folder_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    folder_user_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"))
+
+    folder_user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.user_id", ondelete="CASCADE"), index=True)
+
     folder_name: Mapped[str] = mapped_column(String(255), nullable=False)
 
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime,server_default=func.now()
+    )
+
     user: Mapped["User"] = relationship(back_populates="folders")
+
     photos: Mapped[list["Photo"]] = relationship(back_populates="folder", cascade="all, delete-orphan")
+
+    __table_args__ = (UniqueConstraint("folder_user_id", "folder_name"),)
 
 class Photo(Base):
     __tablename__ = "photos"
 
     photo_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    folder_id: Mapped[int] = mapped_column(ForeignKey("folders.folder_id"))
-    file_id: Mapped[str] = mapped_column(String(255), nullable=False)   
-    file_path: Mapped[str] = mapped_column(String(255), unique=True, nullable=False) 
-    created_at: Mapped[datetime.datetime] = mapped_column(default=datetime.datetime.utcnow)
+
+    folder_id: Mapped[int] = mapped_column(ForeignKey("folders.folder_id", ondelete="CASCADE"), index=True)
+
+    file_id: Mapped[str] = mapped_column(String(255),nullable=False, index=True, unique=True)
+
+    file_url: Mapped[str] = mapped_column(String(500),nullable=False)
+
+    original_file_name: Mapped[str] = mapped_column(String(255), nullable=False)
+
+    content_type: Mapped[str] = mapped_column(String(100), nullable=False)
+
+    file_size: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime,server_default=func.now()
+    )
 
     folder: Mapped["Folder"] = relationship(back_populates="photos")
+
+    __table_args__ = (UniqueConstraint("folder_id", "file_id"),)
 

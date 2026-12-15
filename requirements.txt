@@ -14,3 +14,4 @@ aiomysql>=0.3.2
 cloudinary==1.46.3
 python-jose==3.5.0
 python-multipart==0.0.33
+asyncpg==0.32.0

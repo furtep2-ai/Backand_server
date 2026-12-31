@@ -78,16 +78,18 @@ class Folder(Base):
         DateTime,server_default=func.now()
     )
 
+    folder_type: Mapped[str] = mapped_column(String(10), nullable=False, default="photo", server_default="photo")
+
     user: Mapped["User"] = relationship(back_populates="folders")
 
-    photos: Mapped[list["Photo"]] = relationship(back_populates="folder", cascade="all, delete-orphan")
+    photos: Mapped[list["Media"]] = relationship(back_populates="folder", cascade="all, delete-orphan")
 
     __table_args__ = (UniqueConstraint("folder_user_id", "folder_name"),)
 
-class Photo(Base):
-    __tablename__ = "photos"
+class Media(Base):
+    __tablename__ = "media"
 
-    photo_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    media_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
 
     folder_id: Mapped[int] = mapped_column(ForeignKey("folders.folder_id", ondelete="CASCADE"), index=True)
 
@@ -99,13 +101,17 @@ class Photo(Base):
 
     content_type: Mapped[str] = mapped_column(String(100), nullable=False)
 
+    media_type: Mapped[str] = mapped_column(String(10), nullable=False, default="photo", server_default="photo")
+
     file_size: Mapped[int] = mapped_column(Integer, nullable=False)
 
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime,server_default=func.now()
     )
 
-    folder: Mapped["Folder"] = relationship(back_populates="photos")
+    folder: Mapped["Folder"] = relationship(back_populates="media")
 
     __table_args__ = (UniqueConstraint("folder_id", "file_id"),)
+
+
 

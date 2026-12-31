@@ -25,7 +25,7 @@ async def download_photo(photo_id: int,
         raise HTTPException(status_code=409, detail="No user")
 
     return FileResponse(
-        path=photo.file_url,
+        path=photo.file_url ,
         media_type="image/jpeg",
         headers={
             "Content-Disposition": f'attachment; filename="photo.jpg"'
